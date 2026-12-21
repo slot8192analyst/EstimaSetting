@@ -30,6 +30,57 @@
   }
   const plain = (s) => String(s ?? '').replace(/\*\*/g, '');
 
+  /* 実戦メモ用テンプレート（スマホのメモアプリにコピーして使う前提）。
+     機種JSONの memoTemplate で上書き可: "文字列" または { title, text }。
+     部分指定でも壊れないよう、無いフィールドはデフォルトで補う */
+  const MEMO_TPL_DEFAULT = {
+    title: '実戦メモ',
+    text: [
+      '▼実戦メモ',
+      'G数 当選情報 当選契機 結果',
+      '例) 110 CZ ゾーン ○ / 220 CZ 🍒 ✖',
+      '当選情報: CZ / AT',
+      '契機: ゾーン / 🍒 / チャンス目 / リプレイ',
+    ].join('\n'),
+  };
+  function memoTpl(m) {
+    const t = m && m.memoTemplate;
+    if (!t) return MEMO_TPL_DEFAULT;
+    if (typeof t === 'string') return { ...MEMO_TPL_DEFAULT, text: t };
+    return { ...MEMO_TPL_DEFAULT, ...t };
+  }
+
+  /* クリップボードへコピー。navigator.clipboard が無い環境（http / file:// / 古いWebView）は
+     execCommand('copy') にフォールバックする */
+  async function copyText(t) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(t);
+        return true;
+      }
+    } catch (e) { /* フォールバックへ */ }
+    const ta = document.createElement('textarea');
+    ta.value = t;
+    ta.readOnly = false;
+    ta.contentEditable = 'true';
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px';
+    document.body.appendChild(ta);
+    let ok = false;
+    try {
+      ta.focus();
+      const range = document.createRange();
+      range.selectNodeContents(ta);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      ta.setSelectionRange(0, t.length);
+      ok = document.execCommand('copy');
+    } catch (e) { ok = false; }
+    ta.blur();
+    ta.remove();
+    return ok;
+  }
+
   /* 各セクションの検索対象テキスト */
   const blockText = (s) => norm(plain([
     s.title, s.tag, ...phases(s).map(plabel), s.lead, s.note,
@@ -116,6 +167,18 @@
     </div>`;
   }
 
+  /* 実戦メモのテンプレート表示。サイト側に保存はせず、コピー専用（プレーン文字列として出す） */
+  function memoBox(mt) {
+    if (!mt || !mt.text) return '';
+    return `<div class="memotpl" id="memotpl">
+      <div class="memotpl-h">
+        <h2>${esc(mt.title || '実戦メモ')}</h2>
+        <button type="button" class="memotpl-c" id="mtCopy" aria-label="実戦メモのテンプレートをコピー">コピー</button>
+      </div>
+      <pre class="memotpl-t" id="mtText">${esc(mt.text)}</pre>
+    </div>`;
+  }
+
   function fail(msg) {
     main.innerHTML = `<div class="wrap"><div class="err">${msg}<br><a href="./" style="border-bottom:1px solid var(--line2)">← 機種一覧へ戻る</a></div></div>`;
   }
@@ -144,6 +207,7 @@
           ${m.spec ? `<dl class="spec">${m.spec.map((s) => `<div><dt>${esc(s.k)}</dt><dd>${rt(s.v)}</dd></div>`).join('')}</dl>` : ''}
           ${m.summary ? `<div class="sumbox"><h2>${esc(m.summary.title || 'POINT')}</h2><ol>${m.summary.items.map((x) => `<li><span>${rt(x)}</span></li>`).join('')}</ol></div>` : ''}
           ${todoBox(m.todo, secs)}
+          ${memoBox(memoTpl(m))}
         </div>
       </section>
 
@@ -242,6 +306,31 @@
           t = document.getElementById(`s${a.dataset.i}`);
         }
         if (t) { t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', `#s${a.dataset.i}`); }
+      });
+    }
+    /* 実戦メモ: コピー（失敗時はテンプレートを選択状態にして手動コピーへ誘導） */
+    const mtBtn = document.getElementById('mtCopy');
+    if (mtBtn) {
+      const mtText = document.getElementById('mtText');
+      const mt = memoTpl(m);
+      let mtTimer;
+      mtBtn.addEventListener('click', async () => {
+        const ok = await copyText(mt.text);
+        clearTimeout(mtTimer);
+        mtBtn.classList.toggle('ok', ok);
+        mtBtn.classList.toggle('ng', !ok);
+        mtBtn.textContent = ok ? 'コピーしました' : '長押しでコピー';
+        if (!ok) {
+          const range = document.createRange();
+          range.selectNodeContents(mtText);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        mtTimer = setTimeout(() => {
+          mtBtn.classList.remove('ok', 'ng');
+          mtBtn.textContent = 'コピー';
+        }, 1800);
       });
     }
     pq.addEventListener('input', render);
