@@ -46,8 +46,22 @@
   function memoTpl(m) {
     const t = m && m.memoTemplate;
     if (!t) return MEMO_TPL_DEFAULT;
-    if (typeof t === 'string') return { ...MEMO_TPL_DEFAULT, text: t };
-    return { ...MEMO_TPL_DEFAULT, ...t };
+    const base = typeof t === 'string' ? { ...MEMO_TPL_DEFAULT, text: t } : { ...MEMO_TPL_DEFAULT, ...t };
+    /* text は 文字列（\n 区切り）でも 行の配列 でも可。
+       配列は「1要素=1行」として連結する。要素の末尾に \n が付いていてもいなくても
+       （混在しても）二重改行にならないよう、改行を補いながらつなぐ */
+    let text;
+    if (Array.isArray(base.text)) {
+      /* 1要素=1行。要素の末尾に \n が付いていても落としてから改行でつなぐ。
+         空文字の要素は空行になる */
+      text = base.text
+        .map((s) => String(s ?? '').replace(/\r\n?/g, '\n').replace(/\n+$/, ''))
+        .join('\n');
+    } else {
+      text = String(base.text ?? '');
+    }
+    if (!Array.isArray(base.text)) text = text.replace(/\n$/, ''); /* 文字列指定時の末尾改行1つは落とす */
+    return { ...base, text };
   }
 
   /* クリップボードへコピー。navigator.clipboard が無い環境（http / file:// / 古いWebView）は
@@ -168,14 +182,21 @@
   }
 
   /* 実戦メモのテンプレート表示。サイト側に保存はせず、コピー専用（プレーン文字列として出す） */
+  /* 折りたたみ時に見せる行数。この行数を超えるテンプレだけ「もっと見る」を出す */
+  const MEMO_FOLD_LINES = 5;
   function memoBox(mt) {
     if (!mt || !mt.text) return '';
+    const lines = mt.text.split('\n').length;
+    const foldable = lines > MEMO_FOLD_LINES + 1;
     return `<div class="memotpl" id="memotpl">
       <div class="memotpl-h">
         <h2>${esc(mt.title || '実戦メモ')}</h2>
         <button type="button" class="memotpl-c" id="mtCopy" aria-label="実戦メモのテンプレートをコピー">コピー</button>
       </div>
-      <pre class="memotpl-t" id="mtText">${esc(mt.text)}</pre>
+      <div class="memotpl-b${foldable ? ' fold' : ''}" id="mtBody">
+        <pre class="memotpl-t" id="mtText">${esc(mt.text)}</pre>
+      </div>
+      ${foldable ? `<button type="button" class="memotpl-more" id="mtMore" aria-expanded="false" aria-controls="mtBody">もっと見る（全${lines}行）</button>` : ''}
     </div>`;
   }
 
@@ -331,6 +352,19 @@
           mtBtn.classList.remove('ok', 'ng');
           mtBtn.textContent = 'コピー';
         }, 1800);
+      });
+    }
+    /* 実戦メモ: 長いテンプレは折りたたみ。コピーは開閉に関係なく全文を渡す */
+    const mtMore = document.getElementById('mtMore');
+    if (mtMore) {
+      const mtBody = document.getElementById('mtBody');
+      const mt = memoTpl(m);
+      const nLines = mt.text.split('\n').length;
+      mtMore.addEventListener('click', () => {
+        const folded = mtBody.classList.toggle('fold');
+        mtMore.setAttribute('aria-expanded', String(!folded));
+        mtMore.textContent = folded ? `もっと見る（全${nLines}行）` : '閉じる';
+        if (folded) document.getElementById('memotpl').scrollIntoView({ block: 'nearest' });
       });
     }
     pq.addEventListener('input', render);
