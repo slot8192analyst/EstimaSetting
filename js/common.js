@@ -50,10 +50,33 @@
     return open ? out + '</mark>' : out;
   };
 
+  /* JSON のみならず、文字列中に実際の改行が入った「ゆるいJSON」も読めるようにする
+     （エディタで Enter 改行したまま保存しても壊れない。文字列内の実改行を \n に置換してからパース） */
+  const lenientJSON = (text) => {
+    const src = String(text).replace(/^\uFEFF/, '');
+    let out = '', inStr = false, esc = false;
+    for (const ch of src) {
+      if (!inStr) {
+        if (ch === '"') inStr = true;
+        out += ch;
+        continue;
+      }
+      if (esc) { out += ch; esc = false; continue; }
+      if (ch === '\\') { out += ch; esc = true; continue; }
+      if (ch === '"') { inStr = false; out += ch; continue; }
+      if (ch === '\n') { out += '\\n'; continue; }
+      if (ch === '\r') { continue; }
+      out += ch;
+    }
+    return JSON.parse(out);
+  };
+
   const getJSON = async (url) => {
     const r = await fetch(url, { cache: 'no-cache' });
     if (!r.ok) throw new Error(url + ' (' + r.status + ')');
-    return r.json();
+    const text = await r.text();
+    try { return JSON.parse(text); }
+    catch (e) { return lenientJSON(text); }
   };
 
   const fmtDate = (s) => (s ? String(s).replace(/-/g, '.') : '');

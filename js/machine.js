@@ -27,8 +27,11 @@
     return MACHINE_DIR + s;
   };
 
-  /* **強調** 対応（先にエスケープするので安全） */
-  const rt = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  /* **強調** と改行(\n)対応（先にエスケープするので安全）。
+     配列を受け取ったら 1要素=1行 で連結する（JSONで縦書きすると改行になる） */
+  const flat = (x) => (Array.isArray(x) ? x.join('\n') : String(x ?? ''));
+  const rt = (s) => flat(s).replace(/\r?\n/g, '\n')
+    .split('\n').map((line) => esc(line).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')).join('<br>');
 
   /* 汎用テンプレ: memoTemplate が未整備の機種で使う */
   const MEMO_TPL_FALLBACK = {
@@ -146,9 +149,15 @@
     const no = String(i + 1).padStart(2, '0');
     const ph = phases(p);
     const imgs = [].concat(p.images || [], p.image ? [p.image] : [])
-      .map((x) => (typeof x === 'string' ? { src: x, caption: '' } : { src: (x && (x.src || x.image)) || '', caption: (x && x.caption) || '' }))
+      .map((x) => {
+        const o = typeof x === 'string' ? { src: x } : { src: (x && (x.src || x.image)) || '', title: (x && x.title) || '', caption: (x && x.caption) || '' };
+        if (typeof x === 'string') return { src: x, title: '', caption: '' };
+        const title = o.title || o.caption || '';
+        const caption = o.title && o.caption ? o.caption : '';
+        return { src: o.src, title, caption };
+      })
       .filter((x) => x.src)
-      .map((x) => ({ src: asset(x.src), caption: x.caption }));
+      .map((x) => ({ ...x, src: asset(x.src) }));
     const n = prioOf(p);
     const ref = refs.get(p.title) || [];
     return `<section class="blk" id="p${i}" data-i="${i}" data-phase="${esc(ph.join('|'))}">
@@ -159,7 +168,7 @@
           ${n > 0 ? `<span class="stars" role="img" aria-label="注目度 ${n}/5"><span class="stl">注目度</span>${stars(n)}</span>` : ''}
         </div>
         ${ref.length ? `<div class="pt-ref"><span>カウント・メモ対象</span>${ref.map((x) => `<b>${x}</b>`).join('')}</div>` : ''}
-        ${imgs.map((x) => `<figure class="pt-img"><img src="${esc(x.src)}" alt="${esc(x.caption)}" loading="lazy" onerror="this.closest('figure').remove()">${x.caption ? `<figcaption>${rt(x.caption)}</figcaption>` : ''}</figure>`).join('')}
+        ${imgs.map((x) => `<figure class="pt-img">${x.title ? `<figcaption class="pt-title">${rt(x.title)}</figcaption>` : ''}<img src="${esc(x.src)}" alt="${esc(x.title)}" loading="lazy" onerror="this.closest('figure').remove()">${x.caption ? `<span class="pt-cap">${rt(x.caption)}</span>` : ''}<span class="zoom" aria-hidden="true">🔍</span></figure>`).join('')}
         ${p.lead ? `<p class="ld">${rt(p.lead)}</p>` : ''}
         ${p.items && p.items.length ? `<ul class="it">${p.items.map((x) => `<li>${rt(x)}</li>`).join('')}</ul>` : ''}
         ${p.note ? `<p class="nt">${rt(p.note)}</p>` : ''}
@@ -193,9 +202,14 @@
     const guide = m.guideSite || null;
     const judge = m.judgeTool || null;
     const screens = (m.screens || [])
-      .map((x) => (typeof x === 'string' ? { src: x, caption: '' } : { src: (x && (x.src || x.image)) || '', caption: (x && x.caption) || '' }))
+      .map((x) => {
+        if (typeof x === 'string') return { src: x, title: '', caption: '' };
+        const title = (x && (x.title || x.caption)) || '';
+        const caption = x && x.title && x.caption ? x.caption : '';
+        return { src: (x && (x.src || x.image)) || '', title, caption };
+      })
       .filter((x) => x.src)
-      .map((x) => ({ src: asset(x.src), caption: x.caption }));
+      .map((x) => ({ ...x, src: asset(x.src) }));
 
     /* カウントアプリへのリンク（url 未設定なら枠のみ表示） */
     const appUrl = app ? String(app.url || '') : '';
@@ -264,8 +278,8 @@
           </div>
           ${guideBox}
           ${screens.length
-            ? `<div class="scrlist">${screens.map((x) => `<figure class="scr"><img src="${esc(x.src)}" alt="${esc(x.caption)}" loading="lazy" onerror="this.closest('figure').remove()">${x.caption ? `<figcaption>${rt(x.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`
-            : `<div class="kempty">画面一覧の画像は未登録です。data/machines/${esc(id)}/screens/ に画像を置き、index.json の「screens」に { "src": "screens/画像名.webp", "caption": "説明" } 形式で登録すると表示されます。</div>`}
+            ? `<div class="scrlist">${screens.map((x) => `<figure class="scr">${x.title ? `<figcaption class="pt-title">${rt(x.title)}</figcaption>` : ''}<img src="${esc(x.src)}" alt="${esc(x.title)}" loading="lazy" onerror="this.closest('figure').remove()">${x.caption ? `<span class="pt-cap">${rt(x.caption)}</span>` : ''}<span class="zoom" aria-hidden="true">🔍</span></figure>`).join('')}</div>`
+            : `<div class="kempty">画面一覧の画像は未登録です。data/machines/${esc(id)}/screens/ に画像を置き、index.json の「screens」に { "src": "screens/画像名.webp", "title": "画面のタイトル", "caption": "補足説明" } 形式で登録すると表示されます（画像をタップで拡大できます）。</div>`}
           <p class="srcnote">数値・示唆の詳細は各解析サイトをご確認ください。当サイトは「何をカウント／メモし、何に注目するか」の整理のみを扱います。</p>
         </div>
       </section>
@@ -321,7 +335,39 @@
       </section>
     `;
 
-    /* 局面フィルタ */
+    /* 画像拡大（ライトボックス）。タップで開き、ピンチ/ダブルタップでズーム */
+  function makeLightbox() {
+    const ov = document.createElement('div');
+    ov.className = 'lb';
+    ov.innerHTML = '<button type="button" class="lb-x" aria-label="閉じる">✕</button><img class="lb-img" alt="">';
+    document.body.appendChild(ov);
+    const img = ov.querySelector('.lb-img');
+    let scale = 1, dist = 0;
+    const apply = () => { img.style.transform = `scale(${scale})`; };
+    const open = (src, alt) => { img.src = src; img.alt = alt || ''; scale = 1; apply(); ov.classList.add('on'); };
+    const close = () => { ov.classList.remove('on'); img.src = ''; };
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.classList.contains('lb-x')) close(); });
+    img.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }, { passive: true });
+    img.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && dist > 0) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        scale = Math.min(5, Math.max(1, scale * (d / dist)));
+        dist = d; apply(); e.preventDefault();
+      }
+    }, { passive: false });
+    img.addEventListener('touchend', () => { dist = 0; });
+    img.addEventListener('dblclick', () => { scale = scale > 1 ? 1 : 2.5; apply(); });
+    return { open };
+  }
+  const lightbox = makeLightbox();
+  main.addEventListener('click', (e) => {
+    const im = e.target.closest('.pt-img img, .scr img');
+    if (im) lightbox.open(im.src, im.alt);
+  });
+
+  /* 局面フィルタ */
     const bar = document.getElementById('phasebar');
     if (bar) {
       let phase = 'all';
