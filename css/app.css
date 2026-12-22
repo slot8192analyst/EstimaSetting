@@ -59,10 +59,6 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
 .mh .meta{font-family:var(--mono);font-size:12px;color:var(--mute);margin-top:14px;display:flex;flex-wrap:wrap;gap:4px 18px}
 .mh .meta b{color:var(--dim);font-weight:400;margin-right:6px}
 
-.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));border-left:1px solid var(--line);border-top:1px solid var(--line);margin-top:28px}
-.spec div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 18px}
-.spec dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--dim);margin-bottom:4px}
-.spec dd{font-size:14px;line-height:1.5}
 
 .sumbox{border:1px solid var(--accent);background:color-mix(in oklch,var(--accent) 6%,transparent);padding:18px 20px;margin-top:28px}
 .sumbox h2{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--accent);margin-bottom:10px}
@@ -70,17 +66,9 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
 .sumbox li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;font-size:14px;line-height:1.65}
 .sumbox li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:3px}
 
-/* 目次 + ページ内検索（スマホで常に使えるようsticky） */
+/* 目次 + 局面フィルタ（スマホで常に使えるようsticky） */
 .stick{position:sticky;top:68px;z-index:15;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .stick .wrap{padding-left:0;padding-right:0}
-.pagesearch{display:flex;align-items:center;gap:10px;padding:0 var(--pad);height:46px;border-bottom:1px solid var(--line)}
-.pagesearch .ico{width:12px;height:12px;border:1.5px solid var(--mute);position:relative;flex:none;margin-right:6px}
-.pagesearch .ico::after{content:"";position:absolute;width:6px;height:1.5px;background:var(--mute);right:-6px;bottom:-3px;transform:rotate(45deg)}
-.pagesearch input{flex:1;min-width:0;font-size:16px}
-.pagesearch input::placeholder{color:var(--dim)}
-.pagesearch .cnt{font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap}
-.pagesearch .clear{font-family:var(--mono);font-size:12px;color:var(--dim);cursor:pointer;padding:4px;display:none}
-.pagesearch.has .clear{display:block}
 .toc{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 var(--pad)}
 .toc::-webkit-scrollbar{display:none}
 .toc a{flex:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;font-size:12px;color:var(--mute);border-right:1px solid var(--line);white-space:nowrap}
@@ -90,7 +78,7 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
 .toc a i{font-style:normal;font-family:var(--mono);font-size:10px;color:var(--dim)}
 .toc a.off{display:none}
 
-/* 解析ブロック */
+/* 注目ポイント（points[]） */
 .blk{padding:clamp(36px,6vw,64px) 0;border-bottom:1px solid var(--line);scroll-margin-top:215px}
 .blk[hidden]{display:none}
 .blk-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
@@ -109,38 +97,15 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
 .pchip:hover{color:var(--fg)}
 .pchip.on{background:var(--fg);color:var(--bg);font-weight:700}
 .pnote{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--dim);white-space:nowrap;padding-left:10px}
-.blk-img{border:1px solid var(--line);margin-bottom:18px;max-width:560px}
-.blk-img img{display:block;width:100%}
 .blk .ld{font-size:14px;color:var(--mute);line-height:1.8;margin-bottom:18px;max-width:720px;text-wrap:pretty}
 .blk .ld strong,.blk li strong,.sumbox strong{color:var(--fg);font-weight:700}
 .blk .ld strong,.blk li strong{background:linear-gradient(transparent 62%,color-mix(in oklch,var(--accent) 28%,transparent) 62%)}
-.cap{font-family:var(--mono);font-size:11px;color:var(--mute);margin:20px 0 8px}
-.tbl{overflow-x:auto;border:1px solid var(--line);-webkit-overflow-scrolling:touch;background:color-mix(in oklch,var(--bg) 70%,transparent)}
-.tbl table{width:100%;border-collapse:collapse;font-size:13px;min-width:max-content}
-.tbl th,.tbl td{padding:11px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;line-height:1.5;vertical-align:top}
-.tbl tr>*:last-child{border-right:0}
-.tbl tbody tr:last-child>*{border-bottom:0}
-.tbl thead th{background:var(--bg2);font-family:var(--mono);font-weight:400;font-size:11px;color:var(--mute);white-space:nowrap}
-.tbl td{font-family:var(--mono);font-variant-numeric:tabular-nums}
-.tbl.num td:not(:first-child){text-align:right;white-space:nowrap}
-.tbl.num thead th:not(:first-child){text-align:right}
-.tbl td.s{font-weight:700;color:var(--fg);white-space:nowrap;min-width:3.5em}
-.tbl tr.hi td{background:color-mix(in oklch,var(--accent) 9%,transparent)}
-.tbl tr.hi td.s,.tbl tr.hi td strong{color:var(--accent)}
-.tbl td strong{font-weight:700;color:var(--accent)}
-.tbl td.t{font-family:var(--jp);font-size:13px}
 .blk .nt{font-size:12px;color:var(--dim);margin-top:12px;line-height:1.7}
 .blk .nt::before{content:"※ "}
 .blk ul.it{list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .blk ul.it li{font-size:14px;line-height:1.8;color:var(--mute);padding-left:18px;position:relative;text-wrap:pretty}
 .blk ul.it li::before{content:"";position:absolute;left:0;top:.85em;width:8px;height:1px;background:var(--accent)}
 
-.srcs{padding:36px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
-.srcs h2{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--dim);margin-bottom:12px}
-.srcs ul{list-style:none;display:flex;flex-direction:column;gap:6px}
-.srcs a{border-bottom:1px solid var(--line2)}
-.srcs a:hover{color:var(--accent);border-color:var(--accent)}
-.srcs p{margin-top:14px;color:var(--dim);line-height:1.8}
 
 .err{padding:56px 20px;text-align:center;color:oklch(0.72 0.19 25);font-family:var(--mono);font-size:12px;line-height:1.8}
 
@@ -159,32 +124,6 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
   .mh-in{grid-template-columns:1fr}
   .mh-bg img{opacity:.22}
   .mh-bg::after{background:linear-gradient(180deg,transparent 20%,var(--bg) 100%)}
-  .tbl th,.tbl td{padding:10px 12px}
   
 }
 
-/* やることリスト（判別の優先順位の下） */
-.todobox{border:1px solid var(--line2);background:var(--bg2);padding:18px 20px;margin-top:16px}
-.todo-h{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.todo-h h2{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--fg);margin-right:auto}
-.todo-c{font-family:var(--mono);font-size:11px;color:var(--accent)}
-.todo-r{font-family:var(--mono);font-size:11px;color:var(--dim);background:none;border:1px solid var(--line2);padding:3px 10px;cursor:pointer}
-.todo-r:hover{color:var(--fg);border-color:var(--mute)}
-.todo-l{list-style:none;counter-reset:t}
-.todo-l li{counter-increment:t;display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
-.todo-l li:first-child{border-top:0}
-.todo-l label{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;padding:8px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.todo-l input{position:absolute;opacity:0;width:1px;height:1px}
-.todo-l .bx{flex:none;width:20px;height:20px;border:1.5px solid var(--line2);margin-top:1px;position:relative;transition:background .15s,border-color .15s}
-.todo-l input:focus-visible+.bx{outline:2px solid var(--accent);outline-offset:2px}
-.todo-l input:checked+.bx{background:var(--accent);border-color:var(--accent)}
-.todo-l input:checked+.bx::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
-.todo-l .tx{font-size:14px;line-height:1.65}
-.todo-l .tx strong{color:var(--fg);font-weight:700}
-.todo-l li.done .tx{color:var(--dim);text-decoration:line-through;text-decoration-color:var(--line2)}
-.todo-l li.done .tx strong{color:var(--dim)}
-.todo-l .lv{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.06em;border:1px solid var(--line2);padding:0 6px;margin-right:8px;line-height:1.6;vertical-align:1px;color:var(--mute)}
-.todo-l .lv.m{border-color:var(--accent);background:var(--accent);color:var(--bg);font-weight:700}
-.todo-l .lv.a{border-color:var(--accent);color:var(--accent)}
-.todo-l .go{flex:none;font-family:var(--mono);font-size:11px;color:var(--accent);border:1px solid var(--line2);padding:6px 10px;white-space:nowrap}
-.todo-l .go:hover{border-color:var(--accent)}

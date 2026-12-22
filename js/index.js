@@ -1,4 +1,5 @@
-/* 機種一覧ページ: data/machines.json を読み込み、リスト表示 + 検索 + タイプ絞り込み */
+/* 機種一覧ページ v2: data/machines.json を読み込み、リスト表示 + 検索 + タイプ絞り込み
+   カードは「型・メーカー・導入・カウント件数・メモ件数」を出す */
 (function () {
   'use strict';
   const { esc, norm, tokens, highlight, getJSON, fmtDate, thumb } = U;
@@ -37,9 +38,11 @@
       list.innerHTML = `<li class="noresult"><b>該当する機種がありません</b>別のキーワードで検索してください</li>`;
     } else {
       list.innerHTML = rows
-        .map(({ m, i, hits }) => `
+        .map(({ m, i, hits }) => {
+          const c = Number(m.count || 0), mm = Number(m.memo || 0);
+          return `
         <li>
-          <a class="mi" href="machine.html?id=${encodeURIComponent(m.id)}${hits.length && ts.length ? '&q=' + encodeURIComponent(q) : ''}">
+          <a class="mi" href="machine.html?id=${encodeURIComponent(m.id)}">
             <div class="mi-img">${thumb(m)}</div>
             <div class="mi-body">
               <div class="mi-top">
@@ -49,14 +52,19 @@
               <div class="mi-nm">${highlight(m.name, q)}</div>
               <div class="mi-ds">
                 <span>${esc(m.maker)}</span>
-                <span>${fmtDate(m.intro)} 導入</span>
-                <span>機械割 ${esc(m.payout)}</span>
+                ${m.intro ? `<span>${fmtDate(m.intro)} 導入</span>` : ''}
+              </div>
+              <div class="mi-kinds">
+                ${c ? `<span class="ki cnt">カウント <b>${c}</b></span>` : ''}
+                ${mm ? `<span class="ki mem">メモ <b>${mm}</b></span>` : ''}
+                ${!c && !mm ? `<span class="ki none">項目未登録</span>` : ''}
               </div>
               ${hits.length ? `<div class="mi-hit"><span>MATCH</span>${hits.map((k) => highlight(k, q)).join(' / ')}</div>` : ''}
             </div>
             <span class="ar">→</span>
           </a>
-        </li>`)
+        </li>`;
+        })
         .join('');
     }
     $('resultCount').textContent = `${rows.length} / ${machines.length} 機種`;

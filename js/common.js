@@ -58,11 +58,38 @@
 
   const fmtDate = (s) => (s ? String(s).replace(/-/g, '.') : '');
 
+  /* 機種サムネの候補パス。machines.json の image が未更新（旧 images/<id>.webp）でも
+     新構成（data/machines/<id>/main.webp）でも表示できるよう、順に試す */
+  const thumbSources = (m) => {
+    const id = String(m && m.id || '');
+    const list = [];
+    if (m && m.image) list.push(String(m.image));
+    if (id) list.push(`data/machines/${id}/main.webp`, `images/${id}.webp`, `data/machines/${id}/${id}.webp`);
+    return list.filter((v, i) => v && list.indexOf(v) === i);
+  };
+
+  /* 画像の onerror から呼ぶ。残りの候補があれば差し替え、全部だめなら頭文字の
+     プレースホルダーに置き換える（インライン属性はグローバル関数しか呼べないので window に公開） */
+  const thumbFallback = (img) => {
+    const rest = (img.getAttribute('data-srcs') || '').split('|').filter(Boolean);
+    if (rest.length) {
+      img.setAttribute('data-srcs', rest.slice(1).join('|'));
+      img.src = rest[0];
+      return;
+    }
+    const ph = document.createElement('span');
+    ph.className = 'ph';
+    ph.textContent = img.getAttribute('data-ph') || '?';
+    img.replaceWith(ph);
+  };
+  w.__thumbFallback = thumbFallback;
+
   /* 画像 or プレースホルダー（頭文字の縁取り文字）*/
   const thumb = (m) => {
     const ph = esc((m.name || '?').replace(/^[A-Za-zＬ]\s+/, '').trim().charAt(0));
-    if (m.image) {
-      return `<img src="${esc(m.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${ph}'}))">`;
+    const srcs = thumbSources(m);
+    if (srcs.length) {
+      return `<img src="${esc(srcs[0])}" alt="" loading="lazy" data-ph="${ph}" data-srcs="${esc(srcs.slice(1).join('|'))}" onerror="__thumbFallback(this)">`;
     }
     return `<span class="ph">${ph}</span>`;
   };

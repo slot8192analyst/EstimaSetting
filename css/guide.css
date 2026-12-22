@@ -1,0 +1,324 @@
+/* guide.css  ― 「何をカウントし、何をメモし、何に注目するか」の指南パーツ
+   機種ページ: COUNT/MEMO の項目リスト・注目ポイントの注釈・SOURCES・カウントアプリのリンク
+   一覧ページ: カードの「カウント◯／メモ◯」バッジ
+   （style.css=ベース / app.css=機種ヘッダー・目次・注目ポイント本体 / memo.css=実戦メモ雛形） */
+
+/* 見出し行 */
+.kbox {
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+
+.kbox-h {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.kbox-h h2 {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .14em;
+  color: var(--fg);
+  margin-right: auto;
+}
+
+.kbox-n {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.kbox-c {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* 項目リスト（チェックボックスなし・静的） */
+.klist {
+  list-style: none;
+}
+
+.klist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+
+.klist li:first-child {
+  border-top: 0;
+}
+
+.klist .ktx {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.klist .ktx strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.klist .klv {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  border: 1px solid var(--line2);
+  padding: 0 6px;
+  margin-right: 8px;
+  line-height: 1.6;
+  vertical-align: 1px;
+  color: var(--mute);
+}
+
+.klist .khow {
+  display: block;
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line2);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--mute);
+}
+
+/* 注目度★ */
+.klist .kst {
+  flex: none;
+  padding-top: 3px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+.klist .kst .stv {
+  font-size: 13px;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+
+.klist .kst .stv i {
+  font-style: normal;
+  color: var(--line2);
+}
+
+/* 項目ゼロのときの断り書き */
+.kempty {
+  margin-top: 16px;
+  padding: 22px 20px;
+  border: 1px dashed var(--line2);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+/* カウントアプリへのリンク（機種ごと任意） */
+.kapp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 20px;
+  padding: 14px 20px;
+  border: 1px solid var(--accent);
+  background: color-mix(in oklch, var(--accent) 6%, transparent);
+}
+
+.kapp span {
+  flex: 1 1 220px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.kapp a {
+  flex: none;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--accent);
+  background: transparent;
+  transition: background .15s, color .15s;
+}
+
+.kapp a:hover,
+.kapp a:active {
+  background: var(--accent);
+  color: #000;
+}
+
+/* 汎用テンプレの印 */
+.memotpl-note {
+  font-style: normal;
+  font-size: 9px;
+  letter-spacing: .1em;
+  border: 1px solid var(--line2);
+  padding: 0 5px;
+  margin-left: 6px;
+  color: var(--dim);
+  vertical-align: 1px;
+}
+
+/* 情報サイトのリンク一覧 */
+.srclist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.srclist a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg);
+  transition: border-color .15s, color .15s;
+}
+
+.srclist a span {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.srclist a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.srcnote {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--dim);
+}
+
+/* 一覧カード: カウント／メモの件数 */
+.mi-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.mi-kinds .ki {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  border: 1px solid var(--line2);
+  padding: 2px 8px;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.mi-kinds .ki b {
+  font-weight: 500;
+  color: var(--fg);
+  margin-left: 4px;
+}
+
+.mi-kinds .ki.cnt {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mi-kinds .ki.cnt b {
+  color: var(--accent);
+}
+
+.mi-kinds .ki.none {
+  color: var(--dim);
+  border-style: dashed;
+}
+
+@media (max-width: 560px) {
+  .kbox { padding: 14px 14px; }
+  .klist li { padding: 12px 0; }
+  .kapp { padding: 12px 14px; }
+  .kapp a { width: 100%; text-align: center; }
+}
+
+
+/* 注目ポイント（points[]）まわりの追加分 */
+.klist .kref {
+  flex: none;
+  align-self: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .04em;
+  color: var(--accent);
+  border: 1px solid var(--line2);
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+
+.klist .kref:hover { border-color: var(--accent); }
+
+/* この注目ポイントに対応するカウント／メモ項目 */
+.pt-ref {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: -6px 0 18px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--accent);
+  background: color-mix(in oklch, var(--accent) 5%, transparent);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pt-ref span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.pt-ref b { font-weight: 500; color: var(--mute); }
+
+.blk-badges .stars .stl {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .06em;
+  color: var(--dim);
+}
+
+/* 注目ポイント内の画像（任意） */
+.pt-img {
+  margin: 0 0 18px;
+  border: 1px solid var(--line);
+  max-width: 560px;
+}
+
+.pt-img img { display: block; width: 100%; }
+
+.pt-img figcaption {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--mute);
+}
+
+@media (max-width: 560px) {
+  .klist .kref { padding: 6px 8px; }
+}
