@@ -6,76 +6,120 @@
   "type": "スマスロ",
   "intro": "2025-02-03",
   "image": "tokyoghoul.webp",
-  "summary": {
-    "title": "判別の優先順位",
-    "items": [
-      "**AT初当たり確率**と**100G以内のCZ当選率**をメインに推測",
-      "設定差が大きい**上位CZ**・**エピソードボーナス**・**リプレイのAT直撃**は複数回出たら高設定に期待",
-      "示唆は**月山招待状**・**CZ/AT終了画面**・**獲得枚数表示**を確認",
-      "**AT初当たり・CZ・引き戻し**は設定差が出やすいので要注意"
-    ]
-  },
   "todo": {
-    "title": "やることリスト",
+    "points": [
+      {
+        "title": "AT初当たり確率とCZ当選率",
+        "phase": "通常時",
+        "prio": 5,
+        "lead": "設定判別の軸になる数値。**100G以内のCZ当選率**と合わせて見る",
+        "items": [
+          "CZ当選は100G以内が目安",
+          "上位CZ（リゼ含む）は複数回で高設定期待"
+        ],
+        "note": "補足があればここに。※ マークで小さく表示されます",
+        "image": "screens/01_cz.webp"
+      },
+      {
+        "title": "AT終了画面",
+        "phase": "AT中",
+        "prio": 3,
+        "lead": "終了画面の示唆をメモしておく"
+      }
+    ],
     "items": [
       {
-        "kind": "memo",
+        "kind": "points",
         "lv": "通常時",
-        "text": "**当選契機・モード(推測可)のメモ**"
+        "text": "**当選契機・モード(推測可)のメモ**",
+        "point": ""
       },
       {
         "kind": "memo",
         "lv": "通常時",
-        "text": "**精神世界**のG数のメモ"
+        "text": "**当選契機・モード(推測可)のメモ**",
+        "point": ""
       },
       {
-        "kind": "count",
-        "lv": "すべて",
-        "text": "**赫眼**のカウント"
+        "kind": "memo",
+        "lv": "通常時",
+        "text": "**精神世界**のG数のメモ",
+        "point": "判別ツールにも入れておくと楽"
       },
       {
         "kind": "count",
         "lv": "通常時",
-        "text": "**引き戻し**のカウント(しておくと楽)"
+        "text": "**引き戻し**のカウント(しておくと楽)",
+        "stars": 5,
+        "point": ""
       },
       {
         "kind": "count",
         "lv": "通常時",
         "text": "**リプレイのAT直撃**のカウント(しておくと楽)",
-        "stars": 5
+        "stars": 5,
+        "point": ""
       },
       {
         "kind": "count",
         "lv": "通常時",
-        "text": "**大喰いの利世,エピボ**のカウント"
+        "text": "**大喰いの利世,エピボ**のカウント",
+        "stars":5,
+        "point": ""
       },
       {
         "kind": "count",
         "lv": "すべて",
-        "text": "(可能なら)穢れPtのカウント→ヤメ時の指標となる"
+        "text": "**赫眼**のカウント",
+        "stars": 2,
+        "point": ""
+      },
+      {
+        "kind": "count",
+        "lv": "すべて",
+        "text": "(可能なら)穢れPtのカウント→ヤメ時の指標となる",
+        "stars":1,
+        "point": "CZ失敗,AT初戦非突破で1ptずつ加算"
       },
       {
         "kind": "memo",
         "lv": "AT中",
-        "text": "AT終了画面のメモ"
+        "text": "AT終了画面のメモ",
+        "point": ""
       },
       {
         "kind": "memo",
         "lv": "AT中",
-        "text": "ED中のカードの撮影"
+        "text": "ED中のカードの撮影",
+        "point": ""
       }
     ]
   },
+  "countApp": {
+    "label": "カウンターへアクセス",
+    "desc": "プライベートタブだとデータが消える恐れがあります。",
+    "url": "https://kenslo65536.com/tool/l-tokyoghoul-invitation-checker.html"
+  },
+  "guideSite": {
+    "label": "設定判別まとめを見る",
+    "url": "https://kenslo65536.com/kaiseki/l-tokyoghoul.html"
+  },
+  "judgeTool": {
+    "label": "設定判別ツールを開く",
+    "url": "https://kenslo65536.com/hanbetsu/l-tokyoghoul.html"
+  },
+  "screens": [],
   "memoTemplate": {
     "title": "実戦メモ",
     "text": [
       "例)",
       "G数 当選情報 当選契機 結果 推定モード",
-      "110 CZ 100ゾーン AT (天国)",
-      "終了画面:デフォ",
+      "110 CZ 100ゾーン ○ (天国)",
+      "AT 終了画面:デフォ",
       "",
-      "220 CZ 🍒 ✖ (A)",
-      "456OVER 終了画面:偶数示唆 金トロ",
+      "精神20",
+      "220 CZ 🍒 ○ (A)",
+      "AT 456OVER 終了画面:偶数示唆 金トロ",
       "",
       "---以下、記入例---",
       "",
@@ -95,15 +139,5 @@
       "契機: ゾーン / 🍒 / 強🍒 / チャ目 / リプ直 など",
       "結果: AT / 裏AT / エピボ"
     ]
-  },
-  "sources": [
-    {
-      "label": "なな徹：設定差・設定示唆演出まとめ",
-      "url": "https://nana-press.com/kaiseki/machine/889/27249/"
-    },
-    {
-      "label": "P-TOWN：L 東京喰種 機種情報",
-      "url": "https://p-town.dmm.com/machines/4742"
-    }
-  ]
+  }
 }

@@ -66,6 +66,13 @@ mark{background:color-mix(in oklch,var(--accent) 35%,transparent);color:var(--fg
 .sumbox li{counter-increment:s;display:grid;grid-template-columns:24px 1fr;font-size:14px;line-height:1.65}
 .sumbox li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:11px;color:var(--accent);padding-top:3px}
 
+/* 判別ツールへのリンク（ヘッダー直下・1行スタイル） */
+.jbar{display:flex;align-items:center;gap:10px;margin-top:24px;padding:11px 16px;border:1px solid var(--accent);font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--accent);transition:background .15s,color .15s}
+.jbar .jbar-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbar .jbar-a{margin-left:auto;flex:none}
+.jbar:hover{background:var(--accent);color:#000}
+.jbar.na{border-style:dashed;border-color:var(--line2);color:var(--dim);pointer-events:none}
+
 /* 目次 + 局面フィルタ（スマホで常に使えるようsticky） */
 .stick{position:sticky;top:68px;z-index:15;background:rgba(10,10,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .stick .wrap{padding-left:0;padding-right:0}

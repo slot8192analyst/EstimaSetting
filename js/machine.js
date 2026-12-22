@@ -1,9 +1,13 @@
-/* 機種ページ v3: machine.html?id=xxx → data/machines/xxx/index.json を読み込んで描画
+/* 機種ページ v4: machine.html?id=xxx → data/machines/xxx/index.json を読み込んで描画
    スキーマ（migrate.py の出力）:
      points[]      ... 注目ポイント（title / phase / prio(旧stars) / lead / items / note / image｜images）
-     todo.items[]  ... カウント・メモ項目（lv / text / ref / kind 任意 / stars 任意）
+     todo.items[]  ... カウント・メモ項目（lv / text / point / ref / kind 任意 / stars 任意）
+                       point = そのカウント・メモをいつ／なぜするかの短い説明（未設定なら非表示）
      memoTemplate  ... メモアプリに貼る用の雛形（コピー専用）
-     sources[]     ... 参照した情報サイト
+     countApp      ... カウント用Webアプリへのリンク（url が空なら「URL未設定」の枠のみ表示）
+     judgeTool     ... 設定判別ツールへのリンク（ヘッダー直下に1行表示。url が空なら「URL未設定」の枠のみ表示）
+     guideSite     ... 設定判別情報サイトへのリンク（単数。url が空なら「URL未設定」の枠のみ表示）
+     screens[]     ... 設定判別 画面一覧の画像（src / caption。未登録なら登録案内を表示）
    - チェックボックス・localStorage は使わない（記録は外部のカウントアプリ／メモアプリで行う）
    - ★ = 注目度（prio。無ければ旧 stars を読む）
    - 設定差の数値表は扱わない */
@@ -96,15 +100,18 @@
     return /カウント|数える|COUNT/i.test(String(it.text || '')) ? 'count' : 'memo';
   };
 
-  /* 1項目（カウント／メモ） */
+  /* 1項目（カウント／メモ）: 1行目=局面バッジ+★、2行目=本文、3行目=ポイント */
   function itemRow(it, refIdx) {
     const lv = it.lv ? `<span class="klv">${esc(it.lv)}</span>` : '';
     const how = it.how ? `<span class="khow">${rt(it.how)}</span>` : '';
     const idx = it.ref ? refIdx.get(it.ref) : undefined;
     const go = idx !== undefined ? `<a class="kref" href="#p${idx}" aria-label="この項目の注目ポイントを見る">見る →</a>` : '';
     const st = typeof it.stars === 'number' && it.stars > 0 ? stars(it.stars) : '';
+    const pt = it.point ? `<div class="kpt"><span>POINT</span><p>${rt(it.point)}</p></div>` : '';
     return `<li>
-      <div class="ktx">${lv}${rt(it.text)}${how}</div>${go}${st}
+      <div class="ktop">${lv}<span class="ksp"></span>${st}${go}</div>
+      <div class="ktx">${rt(it.text)}${how}</div>
+      ${pt}
     </li>`;
   }
 
@@ -182,7 +189,36 @@
     const counts = todoItems.filter((x) => kindOf(x) === 'count');
     const memos = todoItems.filter((x) => kindOf(x) === 'memo');
     const mt = memoTpl(m);
-    const app = m.countApp && m.countApp.url ? m.countApp : null;
+    const app = m.countApp || null;
+    const guide = m.guideSite || null;
+    const judge = m.judgeTool || null;
+    const screens = (m.screens || [])
+      .map((x) => (typeof x === 'string' ? { src: x, caption: '' } : { src: (x && (x.src || x.image)) || '', caption: (x && x.caption) || '' }))
+      .filter((x) => x.src)
+      .map((x) => ({ src: asset(x.src), caption: x.caption }));
+
+    /* カウントアプリへのリンク（url 未設定なら枠のみ表示） */
+    const appUrl = app ? String(app.url || '') : '';
+    const appBox = app ? `<div class="kapp${appUrl ? '' : ' na'}"><span>${esc(app.desc || 'この機種のカウントは外部アプリで記録')}</span>${
+      appUrl
+        ? `<a href="${esc(appUrl)}" target="_blank" rel="noopener noreferrer">${esc(app.label || 'カウントアプリを開く')} →</a>`
+        : '<span class="kna">URL未設定</span>'
+    }</div>` : '';
+
+    /* 設定判別情報サイトへのリンク（url 未設定なら枠のみ表示） */
+    const guideUrl = guide ? String(guide.url || '') : '';
+    const guideBox = guide ? `<div class="gsite${guideUrl ? '' : ' na'}"><span>設定判別の詳細</span>${
+      guideUrl
+        ? `<a href="${esc(guideUrl)}" target="_blank" rel="noopener noreferrer">${esc(guide.label || '設定判別まとめを見る')} ↗</a>`
+        : '<span class="kna">URL未設定</span>'
+    }</div>` : '';
+
+    /* 判別ツールへのリンク（ヘッダー直下・1行スタイル）。url 未設定なら「URL未設定」の枠のみ */
+    const judgeBox = judge
+      ? String(judge.url || '')
+        ? `<a class="jbar" href="${esc(judge.url)}" target="_blank" rel="noopener noreferrer"><span class="jbar-t">${esc(judge.label || '設定判別ツールを開く')}</span><span class="jbar-a">↗</span></a>`
+        : `<div class="jbar na"><span class="jbar-t">判別ツール URL未設定</span></div>`
+      : '';
 
     /* todo.ref（ポイントのタイトル）→ ポイント番号。ref の無い項目も見られるようタイトル一致でも引く */
     const refIdx = new Map();
@@ -214,8 +250,7 @@
               </div>
             </div>
           </div>
-          ${m.summary ? `<div class="sumbox"><h2>${esc(m.summary.title || 'POINT')}</h2><ol>${(m.summary.items || []).map((x) => `<li><span>${rt(x)}</span></li>`).join('')}</ol></div>` : ''}
-          ${app ? `<div class="kapp"><span>${esc(app.desc || 'この機種のカウントは外部アプリで記録')}</span><a href="${esc(app.url)}" target="_blank" rel="noopener noreferrer">${esc(app.label || 'カウントアプリを開く')} →</a></div>` : ''}
+          ${judgeBox}
         </div>
       </section>
 
@@ -223,11 +258,15 @@
         <div class="wrap">
           <div class="sec-head">
             <span class="no">01</span>
-            <h2>COUNT</h2>
-            <span class="jp">カウントするもの</span>
-            <span class="r">${counts.length} ITEMS</span>
+            <h2>JUDGE</h2>
+            <span class="jp">設定判別</span>
+            <span class="r">${screens.length} IMAGES</span>
           </div>
-          ${groupBlock('カウントするもの', 'COUNT', counts, refIdx) || '<div class="kempty">この機種のカウント項目は未登録です。</div>'}
+          ${guideBox}
+          ${screens.length
+            ? `<div class="scrlist">${screens.map((x) => `<figure class="scr"><img src="${esc(x.src)}" alt="${esc(x.caption)}" loading="lazy" onerror="this.closest('figure').remove()">${x.caption ? `<figcaption>${rt(x.caption)}</figcaption>` : ''}</figure>`).join('')}</div>`
+            : `<div class="kempty">画面一覧の画像は未登録です。data/machines/${esc(id)}/screens/ に画像を置き、index.json の「screens」に { "src": "screens/画像名.webp", "caption": "説明" } 形式で登録すると表示されます。</div>`}
+          <p class="srcnote">数値・示唆の詳細は各解析サイトをご確認ください。当サイトは「何をカウント／メモし、何に注目するか」の整理のみを扱います。</p>
         </div>
       </section>
 
@@ -235,19 +274,6 @@
         <div class="wrap">
           <div class="sec-head">
             <span class="no">02</span>
-            <h2>MEMO</h2>
-            <span class="jp">メモするもの</span>
-            <span class="r">${memos.length} ITEMS</span>
-          </div>
-          ${groupBlock('メモするもの', 'MEMO', memos, refIdx) || '<div class="kempty">この機種のメモ項目は未登録です。</div>'}
-          ${memoBox(mt)}
-        </div>
-      </section>
-
-      <section class="sec">
-        <div class="wrap">
-          <div class="sec-head">
-            <span class="no">03</span>
             <h2>POINTS</h2>
             <span class="jp">注目ポイント</span>
             <span class="r">${points.length} ITEMS</span>
@@ -271,14 +297,26 @@
       <section class="sec">
         <div class="wrap">
           <div class="sec-head">
-            <span class="no">04</span>
-            <h2>SOURCES</h2>
-            <span class="jp">情報サイト</span>
+            <span class="no">03</span>
+            <h2>COUNT</h2>
+            <span class="jp">カウントするもの</span>
+            <span class="r">${counts.length} ITEMS</span>
           </div>
-          ${(m.sources || []).length
-            ? `<ul class="srclist">${m.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}<span>↗</span></a></li>`).join('')}</ul>`
-            : '<div class="kempty">参照サイトの登録はありません。</div>'}
-          <p class="srcnote">数値・示唆の詳細は各サイトをご確認ください。当サイトは「何をカウント／メモし、何に注目するか」の整理のみを扱います。</p>
+          ${groupBlock('カウントするもの', 'COUNT', counts, refIdx) || '<div class="kempty">この機種のカウント項目は未登録です。</div>'}
+          ${appBox}
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="no">04</span>
+            <h2>MEMO</h2>
+            <span class="jp">メモするもの</span>
+            <span class="r">${memos.length} ITEMS</span>
+          </div>
+          ${groupBlock('メモするもの', 'MEMO', memos, refIdx) || '<div class="kempty">この機種のメモ項目は未登録です。</div>'}
+          ${memoBox(mt)}
         </div>
       </section>
     `;

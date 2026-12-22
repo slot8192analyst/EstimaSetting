@@ -45,11 +45,20 @@
 }
 
 .klist li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
   border-top: 1px solid var(--line);
   padding: 13px 0;
+}
+
+/* 1行目: 局面バッジ + ★（+「見る」リンク）。本文と分けて折り返しを防ぐ */
+.klist .ktop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.klist .ktop .ksp {
+  flex: 1;
 }
 
 .klist li:first-child {
@@ -112,6 +121,29 @@
   color: var(--line2);
 }
 
+/* ポイント欄（そのカウント・メモのタイミング／理由） */
+.klist .kpt {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 2px solid var(--accent);
+  background: color-mix(in oklch, var(--accent) 5%, transparent);
+}
+
+.klist .kpt span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  color: var(--accent);
+  margin-bottom: 2px;
+}
+
+.klist .kpt p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--mute);
+}
+
 /* 項目ゼロのときの断り書き */
 .kempty {
   margin-top: 16px;
@@ -156,6 +188,20 @@
 .kapp a:active {
   background: var(--accent);
   color: #000;
+}
+
+/* url 未設定のときの枠 */
+.kapp.na {
+  border-style: dashed;
+  border-color: var(--line2);
+  background: transparent;
+}
+
+.kna {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--dim);
+  white-space: nowrap;
 }
 
 /* 汎用テンプレの印 */
@@ -211,6 +257,77 @@
   color: var(--dim);
 }
 
+/* 設定判別情報サイトへのリンク（単数・機種ごと） */
+.gsite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 18px;
+  border: 1px solid var(--line2);
+  background: var(--bg2);
+}
+
+.gsite > span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.gsite a {
+  margin-left: auto;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--accent);
+  transition: background .15s, color .15s;
+}
+
+.gsite a:hover,
+.gsite a:active {
+  background: var(--accent);
+  color: #000;
+}
+
+.gsite.na {
+  border-style: dashed;
+  background: transparent;
+}
+
+.gsite.na > span {
+  color: var(--dim);
+}
+
+/* 設定判別 画面一覧 */
+.scrlist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.scr {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--bg2);
+}
+
+.scr img {
+  display: block;
+  width: 100%;
+}
+
+.scr figcaption {
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+
 /* 一覧カード: カウント／メモの件数 */
 .mi-kinds {
   display: flex;
@@ -254,6 +371,8 @@
   .klist li { padding: 12px 0; }
   .kapp { padding: 12px 14px; }
   .kapp a { width: 100%; text-align: center; }
+  .gsite a { width: 100%; text-align: center; margin-left: 0; }
+  .scrlist { grid-template-columns: 1fr; }
 }
 
 
